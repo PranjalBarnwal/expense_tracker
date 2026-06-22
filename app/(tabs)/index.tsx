@@ -1,98 +1,205 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { SummaryCard } from '@/components/dashboard/summary-card';
+import { TopCategories } from '@/components/dashboard/top-categories';
+import { TrendCard } from '@/components/dashboard/trend-card';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { FAB } from '@/components/ui/fab';
+import { Colors, Spacing, Typography } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { AnalyticsService } from '@/lib/services/analytics-service';
+import { useExpenseStore } from '@/lib/store/expense-store';
+import dayjs from 'dayjs';
+import { useRouter } from 'expo-router';
+import { useEffect, useMemo } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function DashboardScreen() {
+  const router = useRouter();
+  const colorScheme = useColorScheme();
+  const colors = Colors[colorScheme ?? 'dark'];
+  const { expenses, fetchExpenses, seedSampleData, loading } = useExpenseStore();
 
-export default function HomeScreen() {
+  useEffect(() => {
+    fetchExpenses();
+  }, []);
+
+  const handleSeedData = async () => {
+    await seedSampleData();
+  };
+
+  // Calculate summaries
+  const summaries = useMemo(() => {
+    const today = AnalyticsService.getToday(expenses);
+    const week = AnalyticsService.getThisWeek(expenses);
+    const month = AnalyticsService.getThisMonth(expenses);
+    const year = AnalyticsService.getThisYear(expenses);
+    const weekTrend = AnalyticsService.getTrend(expenses, 'week');
+    const topCategories = AnalyticsService.getTopCategories(expenses, 5);
+
+    return { today, week, month, year, weekTrend, topCategories };
+  }, [expenses]);
+
+  const totalExpenses = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <View style={{ flex: 1 }}>
+      <ScrollView
+        style={[styles.container, { backgroundColor: colors.background }]}
+        contentContainerStyle={styles.contentContainer}
+        refreshControl={
+          <RefreshControl refreshing={loading} onRefresh={fetchExpenses} tintColor={colors.tint} />
+        }
+      >
+        <View style={styles.header}>
+          <View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+            <Text style={[Typography.subheadline, { color: colors.textSecondary }]}>
+              {dayjs().format('MMMM D, YYYY')}
+            </Text>
+          </View>
+        </View>
+
+        {expenses.length === 0 ? (
+          <Card style={styles.emptyCard}>
+            <Text style={[Typography.headline, { color: colors.text, textAlign: 'center' }]}>
+              No Expenses Yet
+            </Text>
+            <Text style={[Typography.subheadline, { color: colors.textSecondary, textAlign: 'center', marginTop: Spacing.sm }]}>
+              Add sample data to get started or tap + to add an expense
+            </Text>
+            <Button
+              title="Add Sample Data"
+              onPress={handleSeedData}
+              loading={loading}
+              style={{ marginTop: Spacing.lg }}
+            />
+          </Card>
+        ) : (
+          <>
+            {/* Summary Cards Grid */}
+            <View style={styles.summaryGrid}>
+              <SummaryCard
+                title="Today"
+                amount={summaries.today.total}
+                count={summaries.today.count}
+              />
+              <SummaryCard
+                title="This Week"
+                amount={summaries.week.total}
+                count={summaries.week.count}
+              />
+            </View>
+
+            <View style={styles.summaryGrid}>
+              <SummaryCard
+                title="This Month"
+                amount={summaries.month.total}
+                count={summaries.month.count}
+              />
+              <SummaryCard
+                title="This Year"
+                amount={summaries.year.total}
+                count={summaries.year.count}
+              />
+            </View>
+
+            {/* Trend Card */}
+            {summaries.week.count > 0 && (
+              <TrendCard title="Week" trend={summaries.weekTrend} />
+            )}
+
+            {/* Top Categories */}
+            {summaries.topCategories.length > 0 && (
+              <TopCategories categories={summaries.topCategories} />
+            )}
+
+            {/* Recent Activity */}
+            <View style={styles.recentSection}>
+              <View style={styles.sectionHeader}>
+                <Text style={[Typography.title3, { color: colors.text }]}>
+                  Recent Activity
+                </Text>
+                <TouchableOpacity onPress={() => router.push('/(tabs)/expenses')}>
+                  <Text style={[Typography.subheadline, { color: colors.tint }]}>
+                    View All
+                  </Text>
+                </TouchableOpacity>
+              </View>
+              {expenses.slice(0, 5).map((expense) => (
+                <TouchableOpacity
+                  key={expense.id}
+                  onPress={() => router.push({ pathname: '/expense-detail', params: { id: expense.id } })}
+                  activeOpacity={0.7}
+                >
+                  <Card style={styles.expenseCard}>
+                    <View style={styles.expenseRow}>
+                      <View style={styles.expenseLeft}>
+                        <Text style={[Typography.callout, { color: colors.text }]}>
+                          {expense.note}
+                        </Text>
+                        <Text style={[Typography.caption1, { color: colors.textSecondary }]}>
+                          {expense.category} • {dayjs(expense.date).format('MMM D')}
+                        </Text>
+                      </View>
+                      <Text style={[Typography.headline, { color: colors.error }]}>
+                        -₹{expense.amount.toFixed(2)}
+                      </Text>
+                    </View>
+                  </Card>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </>
+        )}
+      </ScrollView>
+      
+      <FAB onPress={() => router.push('/add-expense')} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  container: {
+    flex: 1,
+  },
+  contentContainer: {
+    padding: Spacing.md,
+    paddingBottom: 100,
+  },
+  header: {
+    marginBottom: Spacing.lg,
     flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  emptyCard: {
     alignItems: 'center',
-    gap: 8,
+    paddingVertical: Spacing.xl,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  summaryGrid: {
+    flexDirection: 'row',
+    gap: Spacing.md,
+    marginBottom: Spacing.md,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  recentSection: {
+    gap: Spacing.md,
+    marginTop: Spacing.lg,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  expenseCard: {
+    marginTop: Spacing.sm,
+  },
+  expenseRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  expenseLeft: {
+    flex: 1,
+    gap: Spacing.xs,
   },
 });

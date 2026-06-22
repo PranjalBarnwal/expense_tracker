@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "expense_tracker",
+    "name": "Expense Tracker",
     "slug": "expense_tracker",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,8 +8,14 @@
     "scheme": "expensetracker",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/images/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.expensetracker.app"
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +25,9 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.expensetracker.app",
+      "versionCode": 1
     },
     "web": {
       "output": "static",
@@ -43,6 +51,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "39811c7a-639e-4704-a213-3f379337dee4"
+      }
     }
   }
 }

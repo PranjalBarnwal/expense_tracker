@@ -1,7 +1,7 @@
 // Fallback for using MaterialIcons on Android and web.
 
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { SymbolWeight, SymbolViewProps } from 'expo-symbols';
+import { SymbolViewProps, SymbolWeight } from 'expo-symbols';
 import { ComponentProps } from 'react';
 import { OpaqueColorValue, type StyleProp, type TextStyle } from 'react-native';
 
@@ -18,6 +18,26 @@ const MAPPING = {
   'paperplane.fill': 'send',
   'chevron.left.forwardslash.chevron.right': 'code',
   'chevron.right': 'chevron-right',
+  'chart.bar.fill': 'bar-chart',
+  'list.bullet': 'list',
+  'chart.pie.fill': 'pie-chart',
+  'gearshape.fill': 'settings',
+  'plus': 'add',
+  'xmark': 'close',
+  'pencil': 'edit',
+  'trash': 'delete',
+  'calendar': 'event',
+  'arrow.up': 'arrow-upward',
+  'arrow.down': 'arrow-downward',
+  'magnifying.glass': 'search',
+  'line.3.horizontal.decrease.circle': 'filter-list',
+  'dollarsign.circle': 'attach-money',
+  'star.fill': 'star',
+  'arrow.down.doc': 'file-download',
+  'message.fill': 'message',
+  'bolt.fill': 'flash-on',
+  'eye': 'visibility',
+  'eye.slash': 'visibility-off',
 } as IconMapping;
 
 /**
