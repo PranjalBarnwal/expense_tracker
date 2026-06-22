@@ -6,7 +6,7 @@ export interface Expense {
   note: string;
   date: string; // ISO string
   paymentMethod: 'UPI' | 'Cash' | 'Card' | 'Bank';
-  source: 'manual' | 'sms-auto';
+  source: 'manual';
   createdAt: string; // ISO string
   updatedAt: string; // ISO string
 }

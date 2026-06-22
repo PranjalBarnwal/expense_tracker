@@ -133,9 +133,9 @@ export default function ExpenseDetailScreen() {
           
           <View style={styles.detailRow}>
             <Text style={[Typography.subheadline, { color: colors.textSecondary }]}>Source</Text>
-            <View style={[styles.badge, { backgroundColor: expense.source === 'manual' ? colors.backgroundSecondary : colors.tint }]}>
-              <Text style={[Typography.caption1, { color: expense.source === 'manual' ? colors.text : '#ffffff' }]}>
-                {expense.source === 'manual' ? 'Manual' : 'SMS Auto'}
+            <View style={[styles.badge, { backgroundColor: colors.backgroundSecondary }]}>
+              <Text style={[Typography.caption1, { color: colors.text }]}>
+                Manual Entry
               </Text>
             </View>
           </View>
